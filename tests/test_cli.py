@@ -1338,3 +1338,10 @@ def test_cli_generates_shortcuts_for_selected_branch_indices(tmp_path, monkeypat
     assert f"Shortcut location: {output_directory}" in output
     assert "sgs-1234-preview.desktop" in output
     assert "sgs-1234-experimental.desktop" in output
+
+
+def test_frozen_shortcuts_use_the_frozen_executable(monkeypatch):
+    monkeypatch.setattr(cli.sys, "executable", "/opt/sgs")
+    monkeypatch.setattr(cli.sys, "frozen", True, raising=False)
+
+    assert cli._sgs_executable() == "/opt/sgs"

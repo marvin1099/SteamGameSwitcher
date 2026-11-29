@@ -43,6 +43,19 @@ def test_install_application_desktop_entry_creates_linux_app_menu_entry(tmp_path
         assert stat.S_IMODE(entry.stat().st_mode) & 0o111
 
 
+def test_frozen_application_desktop_entry_uses_frozen_executable(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg-data"))
+    monkeypatch.setattr(desktop_integration.sys, "platform", "linux")
+    monkeypatch.setattr(desktop_integration.sys, "executable", "/opt/sgs")
+    monkeypatch.setattr(desktop_integration.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(desktop_integration.shutil, "which", lambda _name: None)
+
+    entry = desktop_integration.install_application_desktop_entry()
+
+    assert entry is not None
+    assert 'Exec="/opt/sgs" "gui"' in entry.read_text(encoding="utf-8")
+
+
 def test_install_does_not_replace_an_unmanaged_launcher(tmp_path, monkeypatch):
     data_home = tmp_path / "xdg-data"
     monkeypatch.setenv("XDG_DATA_HOME", str(data_home))

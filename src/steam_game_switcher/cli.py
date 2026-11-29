@@ -344,13 +344,20 @@ def _run_shortcuts(args: argparse.Namespace) -> int:
         executable=sys.executable,
         steamcmd=shortcut_steamcmd,
         force=args.force,
-        sgs_executable=shutil.which("sgs"),
+        sgs_executable=_sgs_executable(),
     )
     save_state(args.config, root_state)
     print(f"Shortcut location: {created[0].parent}")
     for shortcut in created:
         print(f"Created shortcut: {shortcut}")
     return 0
+
+
+def _sgs_executable() -> str | None:
+    """Return an executable suitable for generated shortcuts."""
+    if getattr(sys, "frozen", False):
+        return sys.executable
+    return shutil.which("sgs")
 
 
 def _run_status(args: argparse.Namespace) -> int:
@@ -849,7 +856,8 @@ def _run_gui(args: argparse.Namespace) -> int:
         if error.name != "PySide6":
             raise
         raise SwitcherError(
-            "GUI support requires the optional PySide6 dependency. "
+            "GUI support requires the optional PySide6 dependency "
+            "(PySide6 Essentials). "
             "Install SGS with 'uv tool install \".[gui]'."
         ) from error
     return launch_gui(

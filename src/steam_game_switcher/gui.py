@@ -237,12 +237,20 @@ class _CommandWorker(QThread):
         super().__init__()
         self.commands = commands
 
+    @staticmethod
+    def _cli_command(arguments: list[str]) -> list[str]:
+        """Build a child CLI invocation for Python and frozen executables."""
+        command = [sys.executable]
+        if not getattr(sys, "frozen", False):
+            command.extend(("-m", "steam_game_switcher"))
+        return [*command, *arguments]
+
     def run(self) -> None:
         results = []
         for arguments in self.commands:
             try:
                 process = subprocess.run(
-                    [sys.executable, "-m", "steam_game_switcher", *arguments],
+                    self._cli_command(arguments),
                     capture_output=True,
                     check=False,
                     encoding="utf-8",
@@ -285,6 +293,7 @@ class SGSWindow(QMainWindow):
         self.setWindowTitle("Steam Game Switcher")
         self.resize(1050, 800)
         self.setWindowIcon(QIcon(str(application_icon_path())))
+        self._build_help_menu()
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -311,6 +320,23 @@ class SGSWindow(QMainWindow):
         self._load_local_preferences()
         self._refresh_backups()
         self.refresh_game()
+
+    def _build_help_menu(self) -> None:
+        help_menu = self.menuBar().addMenu("&Help")
+        help_menu.addAction("About and licenses…", self._show_about)
+
+    def _show_about(self) -> None:
+        QMessageBox.about(
+            self,
+            "About Steam Game Switcher",
+            "Steam Game Switcher is licensed under AGPL-3.0-only.\n\n"
+            "This application uses Qt for Python (PySide6 Essentials) and Shiboken "
+            "under the LGPL-3.0-only licensing option. Standalone release "
+            "archives include the license texts, third-party notices, and a Qt "
+            "bundle inventory.\n\n"
+            "Corresponding Qt and PySide source links are included in "
+            "QT-CORRESPONDING-SOURCE.md.",
+        )
 
     def _build_game_header(self, app_id: int) -> QHBoxLayout:
         layout = QHBoxLayout()

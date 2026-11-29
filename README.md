@@ -5,15 +5,21 @@ downloads and updates; SGS does not move game files.
 
 ## Install
 
-Requires Python 3.11+, [uv](https://docs.astral.sh/uv/), and a game installed in
-a Steam library.
+Installing from source requires Python 3.11+, [uv](https://docs.astral.sh/uv/),
+and a game installed in a Steam library. Standalone builds are available below.
 
-Standalone builds for Linux x86_64, Windows x86_64, and macOS arm64 are available
-from [GitHub Releases](https://github.com/marvin1099/SteamGameSwitcher/releases).
-Each archive includes the executable, this README, and the license.
+Codeberg is the canonical repository and release host. GitHub is a mirror used
+for GitHub Actions CI. Standalone builds for Linux x86_64, Windows x86_64, and
+macOS arm64 are available from [Codeberg Releases](https://codeberg.org/marvin1099/SteamGameSwitcher/releases);
+the same release assets are mirrored on
+[GitHub Releases](https://github.com/marvin1099/SteamGameSwitcher/releases).
+Extract the ZIP without changing its directory structure, then run `sgs`
+(`sgs.exe` on Windows) from the included `sgs` folder. The archive also includes
+license texts, [third-party notices](THIRD-PARTY-NOTICES.md), and corresponding
+Qt source links.
 
 ```sh
-git clone https://github.com/marvin1099/SteamGameSwitcher.git
+git clone https://codeberg.org/marvin1099/SteamGameSwitcher.git
 cd SteamGameSwitcher
 uv tool install .
 ```
@@ -22,9 +28,30 @@ Run `sgs` after installation. If it is not found, add uv's tool directory to you
 `PATH`. Install SteamCMD with `sgs steamcmd install`; replace it with
 `sgs steamcmd repair`. On Linux, SteamCMD may need 32-bit runtime packages.
 
+### Verify a standalone download
+
+Download the matching `SHA256SUMS.txt` and ZIP from the same release. On Linux,
+run this from the directory containing both files:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+On macOS, use:
+
+```sh
+shasum -a 256 -c SHA256SUMS.txt
+```
+
+On Windows, compare the `Hash` result of
+`Get-FileHash .\steam-game-switcher-<version>-windows-x86_64.zip -Algorithm SHA256`
+with the matching filename in `SHA256SUMS.txt` (replace `<version>` with the
+release version). The checksums are identical on the Codeberg and GitHub
+mirrors.
+
 ### Optional graphical interface
 
-PySide6 is not required by the CLI. Install the GUI extra and launch it with:
+PySide6 Essentials is not required by the CLI. Install the GUI extra and launch it with:
 
 ```sh
 uv tool install ".[gui]"
@@ -197,13 +224,18 @@ branch change.
 
 ## Development
 
-From the project directory, install development dependencies with `uv sync`.
+From the project directory, install development dependencies and the GUI test
+dependency with `uv sync --extra gui`.
 
 ```sh
 uv run ruff check .
 uv run ruff format --check .
 uv run pytest
 ```
+
+See [RELEASING.md](RELEASING.md) for the Codeberg-to-GitHub release checklist
+and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for dependency notices
+included with standalone builds.
 
 Licensed under the GNU Affero General Public License v3 only
 ([AGPL-3.0-only](https://spdx.org/licenses/AGPL-3.0-only.html)); see [LICENSE](LICENSE).

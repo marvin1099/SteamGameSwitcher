@@ -72,11 +72,12 @@ def install_application_desktop_entry() -> Path | None:
         return None
 
     sgs_executable = shutil.which("sgs")
-    command = (
-        [sgs_executable, "gui"]
-        if sgs_executable
-        else [sys.executable, "-m", "steam_game_switcher", "gui"]
-    )
+    if getattr(sys, "frozen", False):
+        command = [sys.executable, "gui"]
+    elif sgs_executable:
+        command = [sgs_executable, "gui"]
+    else:
+        command = [sys.executable, "-m", "steam_game_switcher", "gui"]
     contents = render_application_desktop_entry(command)
     applications = applications_directory()
     destination = applications / DESKTOP_ENTRY_NAME

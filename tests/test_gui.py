@@ -229,3 +229,40 @@ def test_ctrl_c_quits_gui_event_loop(tmp_path, monkeypatch, qapp):
 
     assert gui.launch_gui(config=tmp_path / "config.json", app_id=7654321) == 128 + signal.SIGINT
     assert signal.getsignal(signal.SIGINT) is previous_handler
+
+
+def test_frozen_gui_runs_cli_commands_without_python_module_flags(monkeypatch):
+    gui = importlib.import_module("steam_game_switcher.gui")
+    monkeypatch.setattr(gui.sys, "executable", "/opt/sgs")
+    monkeypatch.setattr(gui.sys, "frozen", True, raising=False)
+
+    assert gui._CommandWorker._cli_command(["status"]) == ["/opt/sgs", "status"]
+
+
+def test_source_gui_runs_cli_commands_as_a_python_module(monkeypatch):
+    gui = importlib.import_module("steam_game_switcher.gui")
+    monkeypatch.setattr(gui.sys, "executable", "/usr/bin/python")
+    monkeypatch.delattr(gui.sys, "frozen", raising=False)
+
+    assert gui._CommandWorker._cli_command(["status"]) == [
+        "/usr/bin/python",
+        "-m",
+        "steam_game_switcher",
+        "status",
+    ]
+
+
+def test_about_notice_identifies_qt_license_and_source(gui_window, monkeypatch):
+    gui = importlib.import_module("steam_game_switcher.gui")
+    captured = {}
+    monkeypatch.setattr(
+        gui.QMessageBox,
+        "about",
+        lambda _parent, title, text: captured.update(title=title, text=text),
+    )
+
+    gui_window._show_about()
+
+    assert "LGPL-3.0-only" in captured["text"]
+    assert "AGPL-3.0-only" in captured["text"]
+    assert "QT-CORRESPONDING-SOURCE.md" in captured["text"]
