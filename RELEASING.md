@@ -9,7 +9,9 @@ repository and runs GitHub Actions CI and binary builds.
    locked dependencies and each platform bundle. Confirm the onedir Qt
    libraries remain dynamically replaceable, review the generated bundle
    inventory against the versioned Qt third-party license list, and confirm
-   the license/source materials are included.
+   the license/source materials are included. The console zipapp vendors only
+   the MIT-licensed `platformdirs` and `vdf` packages; their texts are already
+   included.
 4. Run the development checks from the README.
 5. Commit and tag the release on Codeberg as `v<version>`.
 6. Mirror the same commit and tag to GitHub. The GitHub CI workflow checks

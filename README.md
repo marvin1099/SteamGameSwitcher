@@ -49,6 +49,21 @@ with the matching filename in `SHA256SUMS.txt` (replace `<version>` with the
 release version). The checksums are identical on the Codeberg and GitHub
 mirrors.
 
+### Console-only universal build
+
+Releases also include
+`steam-game-switcher-<version>-console-universal.pyz`: a single console-only
+zipapp for any platform. It bundles the CLI and its dependencies and only
+requires Python 3.11+ (no uv needed):
+
+```sh
+python steam-game-switcher-<version>-console-universal.pyz status
+```
+
+On Windows, use `py` instead of `python`. The `.pyz` cannot provide the GUI,
+because Qt ships platform-specific compiled libraries; use the platform ZIPs
+above (or a source install) for the GUI.
+
 ### Optional graphical interface
 
 PySide6 Essentials is not required by the CLI. Install the GUI extra and launch it with:
