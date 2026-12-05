@@ -167,8 +167,11 @@ def test_activity_command_rows_stay_compact(gui_window, gui_types):
     latest_output = activity._log_layout.itemAt(activity._log_layout.count() - 1).widget()
     assert latest_command is not None
     assert latest_output is not None
-    assert latest_command.height() <= 50
-    assert latest_output.height() <= 40
+    # Heights scale with the platform font; word-wrapped labels report at least
+    # two text lines, so bound rows relative to one line instead of pixels.
+    line_spacing = activity.fontMetrics().lineSpacing()
+    assert latest_output.height() <= 2 * line_spacing + 6
+    assert latest_command.height() <= 2 * line_spacing + 14
 
 
 def test_activity_multiline_output_keeps_its_text_height(gui_window, gui_types):
@@ -181,8 +184,9 @@ def test_activity_multiline_output_keeps_its_text_height(gui_window, gui_types):
 
     latest_output = activity._log_layout.itemAt(activity._log_layout.count() - 1).widget()
     assert latest_output is not None
-    assert latest_output.height() >= 40
-    assert latest_output.height() <= 60
+    line_spacing = activity.fontMetrics().lineSpacing()
+    assert latest_output.height() >= 3 * line_spacing - 6
+    assert latest_output.height() <= 3 * line_spacing + 12
 
 
 def test_activity_log_scrolls_to_new_entries(gui_window, gui_types, qapp):
@@ -218,6 +222,10 @@ def test_activity_log_scrolls_to_new_entries(gui_window, gui_types, qapp):
     )
 
 
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="os.kill cannot deliver a catchable SIGINT to the current process on Windows",
+)
 def test_ctrl_c_quits_gui_event_loop(tmp_path, monkeypatch, qapp):
     QTimer = importlib.import_module("PySide6.QtCore").QTimer
     gui = importlib.import_module("steam_game_switcher.gui")
