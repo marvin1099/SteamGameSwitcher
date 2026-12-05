@@ -1,3 +1,4 @@
+import os
 import stat
 import subprocess
 import sys
@@ -30,7 +31,9 @@ def test_console_pyz_bundles_app_dependencies_and_runs(tmp_path):
         assert "licenses/platformdirs-MIT.txt" in names
         assert "licenses/vdf-MIT.txt" in names
         assert not any("__pycache__" in name for name in names)
-    assert output.stat().st_mode & stat.S_IXUSR
+    assert b"#!/usr/bin/env python3" in output.read_bytes()[:32]
+    if os.name != "nt":
+        assert output.stat().st_mode & stat.S_IXUSR
 
     help_result = subprocess.run(
         [sys.executable, str(output), "--help"],
