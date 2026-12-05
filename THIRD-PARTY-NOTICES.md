@@ -48,6 +48,11 @@ Only attributions for components actually present in a given archive apply.
 - Linux builds may bundle ICU and `libstdc++` runtime libraries. Their license
   terms and versions vary by build host; the ICU and GCC Runtime Library
   Exception license texts are included in `licenses/`.
+- Windows builds bundle the Microsoft Visual C++ runtime libraries (for
+  example `MSVCP140.dll` and `VCRUNTIME140.dll`) and Qt's software OpenGL
+  fallback `opengl32sw.dll`, which is built from Mesa. See
+  [Microsoft redistribution terms](https://learn.microsoft.com/en-us/cpp/windows/determining-which-dlls-to-redistribute)
+  and the [Mesa license](https://docs.mesa3d.org/license.html).
 
 The exact MIT license texts for `platformdirs` and `vdf` are included as
 `licenses/platformdirs-MIT.txt` and `licenses/vdf-MIT.txt`.
