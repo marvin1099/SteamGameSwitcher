@@ -167,11 +167,12 @@ def test_activity_command_rows_stay_compact(gui_window, gui_types):
     latest_output = activity._log_layout.itemAt(activity._log_layout.count() - 1).widget()
     assert latest_command is not None
     assert latest_output is not None
-    # Heights scale with the platform font; word-wrapped labels report at least
-    # two text lines, so bound rows relative to one line instead of pixels.
+    # Heights scale with the platform font; word-wrapped labels over-reserve
+    # extra blank lines on some platforms (2 on Linux, 3 on Windows), so bound
+    # rows generously in line multiples instead of pixels.
     line_spacing = activity.fontMetrics().lineSpacing()
-    assert latest_output.height() <= 2 * line_spacing + 6
-    assert latest_command.height() <= 2 * line_spacing + 14
+    assert latest_output.height() <= 3 * line_spacing + 6
+    assert latest_command.height() <= 3 * line_spacing + 14
 
 
 def test_activity_multiline_output_keeps_its_text_height(gui_window, gui_types):
